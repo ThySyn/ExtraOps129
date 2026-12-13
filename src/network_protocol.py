@@ -9,14 +9,14 @@ import time
 from pathlib import Path
 
 GAME = "METAL GEAR SOLID PEACE WALKER.exe"
-GAME_SHA256 = "9100e40cab8a4d96fbf6a06102e6d3a82dd2a8d951644ffbbef9f536a91f975c"
-RETRY_RVA = 0x6F10F
+GAME_SHA256 = "e9c2e7241438ca70cdc5470b36504995deedd1e5f731a3b2609ff8a96a894305"
+RETRY_RVA = 0x6F28F
 RETRY_PATTERN = bytes.fromhex("83 f8 01 7c 17")
-PAYLOAD_STATE_RVA = 0x6EB2E
+PAYLOAD_STATE_RVA = 0x6ECAE
 PAYLOAD_STATE_PATTERN = bytes.fromhex("85 c0 74 4f 83 f8 03 0f 85 14 01 00 00")
-SEND_FLAGS_RVA = 0x6EB5E
+SEND_FLAGS_RVA = 0x6ECDE
 SEND_FLAGS_PATTERN = bytes.fromhex("0f b6 84 24 90 04 00 00 c1 e0 03 89 44 24 20")
-FAILED_STATE_RVA = 0x6EF89
+FAILED_STATE_RVA = 0x6F109
 FAILED_STATE_PATTERN = bytes.fromhex("83 f8 05 0f 85 ce 01 00 00")
 FAILED_STATE_REPLACEMENT = bytes.fromhex("83 f8 04 0f 82 ce 01 00 00")
 ROOT = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
@@ -190,11 +190,11 @@ def payload_state_stub(game_base):
     branch("74", "initialize")
     branch("eb", "success")
     labels["send"] = len(out)
-    jump(game_base + 0x6EB3B)
+    jump(game_base + 0x6ECBB)
     labels["initialize"] = len(out)
-    jump(game_base + 0x6EB81)
+    jump(game_base + 0x6ED01)
     labels["success"] = len(out)
-    jump(game_base + 0x6EC4F)
+    jump(game_base + 0x6EDCF)
     for location, label in branches:
         displacement = labels[label] - location - 1
         if not -128 <= displacement <= 127:
@@ -205,7 +205,7 @@ def payload_state_stub(game_base):
 
 def send_flags_stub(game_base):
     out = bytearray(bytes.fromhex("0f b6 84 24 90 04 00 00 c1 e0 03 85 c0 74 03 83 c8 20 89 44 24 20 49 bb"))
-    out.extend(struct.pack("<Q", game_base + 0x6EB6D))
+    out.extend(struct.pack("<Q", game_base + 0x6ECED))
     out.extend(bytes.fromhex("41 ff e3"))
     return bytes(out)
 
